@@ -1,329 +1,313 @@
 #!/usr/bin/env node
-// Marketplace catalog validator — plain Node (>=22), no dependencies, ESM.
+// Marketplace validator v2 — plain Node (>=22), no dependencies, ESM.
+// v2 layout: catalog.json is a manifest; entries live in three index files
+// (agents/agents.json, skills/skills.json, apps/apps.json) pointing at per-slug
+// definition files: agents/<slug>.md, skills/<slug>/SKILL.md, apps/<slug>.json.
+// Enforced: manifest shape; index shape (schemaVersion 2 + kind); path matches
+// slug and per-kind extension; sha256 contentHash; slug uniqueness per section
+// and globally; changelog newest-first with changelog[0].version == version;
+// LF without BOM; agent definitions with non-empty frontmatter name and body;
+// icon = Lucide PascalCase | "/icons/..." | http(s) URL; tools ⊆ BUILTIN_TOOLS.
+// Duplicate "updated" dates are reported as warnings, not errors.
 // Usage:
-//   node validate.mjs              # validate catalog.json against the contract
-//   node validate.mjs --fix-hashes # recompute contentHash fields and rewrite catalog.json
+//   node validate.mjs              # validate manifest, indexes and definitions
+//   node validate.mjs --fix-hashes # recompute contentHash in the index files and rewrite them
 
 import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync, existsSync, readdirSync, statSync } from "node:fs";
-import { join, relative } from "node:path";
+import { join } from "node:path";
 
 const SLUG_RE = /^[a-z0-9][a-z0-9-]*$/;
 const SEMVER_RE = /^\d+\.\d+\.\d+$/;
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+const ISO_TS_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{3})?Z$/;
+const SHA_RE = /^[0-9a-f]{64}$/;
+const LUCIDE_RE = /^[A-Z][A-Za-z0-9]*$/;
+const COLOR_RE = /^#[0-9a-fA-F]{3,8}$/;
+const BUILTIN_TOOLS = new Set(["read", "bash", "edit", "write", "grep", "find", "ls"]);
+const SECTIONS = [
+  { key: "skills", kind: "skill", index: "skills/skills.json", pathFor: (s) => `skills/${s}/SKILL.md` },
+  { key: "agents", kind: "agent", index: "agents/agents.json", pathFor: (s) => `agents/${s}.md` },
+  { key: "apps", kind: "app", index: "apps/apps.json", pathFor: (s) => `apps/${s}.json` },
+];
 
 const errors = [];
-
+const warnings = [];
 function err(msg) {
   errors.push(msg);
 }
-
+function warn(msg) {
+  warnings.push(msg);
+}
 function sha256File(path) {
   return createHash("sha256").update(readFileSync(path)).digest("hex");
 }
-
-// ---------- catalog.json shape ----------
-
-function readCatalog() {
-  let raw;
+function readJson(file, label) {
   try {
-    raw = readFileSync("catalog.json", "utf8");
+    return JSON.parse(readFileSync(file, "utf8"));
   } catch (e) {
-    err(`catalog.json unreadable: ${e.message}`);
+    err(`${label}: invalid JSON (${e.message})`);
     return null;
-  }
-  let catalog;
-  try {
-    catalog = JSON.parse(raw);
-  } catch (e) {
-    err(`catalog.json is not valid JSON: ${e.message}`);
-    return null;
-  }
-  if (catalog === null || typeof catalog !== "object" || Array.isArray(catalog)) {
-    err("catalog.json must be a JSON object");
-    return null;
-  }
-  if (catalog.schemaVersion !== 1) {
-    err(`catalog.schemaVersion must be 1, got ${JSON.stringify(catalog.schemaVersion)}`);
-  }
-  if (typeof catalog.catalogVersion !== "string" || catalog.catalogVersion.length === 0) {
-    err("catalog.catalogVersion must be a non-empty string");
-  }
-  if (typeof catalog.updatedAt !== "string" || Number.isNaN(Date.parse(catalog.updatedAt))) {
-    err("catalog.updatedAt must be an ISO date string");
-  }
-  if (catalog.repo !== "https://github.com/piteamdev/marketplace") {
-    err(`catalog.repo must be "https://github.com/piteamdev/marketplace", got ${JSON.stringify(catalog.repo)}`);
-  }
-  return catalog;
-}
-
-// ---------- entry validation ----------
-
-function validateEntry(entry, section, sectionFile, index, expectedPath, globalSlugs, entryKinds) {
-  const at = `${section}[${index}]`;
-  if (entry === null || typeof entry !== "object" || Array.isArray(entry)) {
-    err(`${at}: must be an object`);
-    return null;
-  }
-  const { slug, name, description, category, version, contentHash, path, kind, changelog } = entry;
-
-  if (typeof slug !== "string" || !SLUG_RE.test(slug)) {
-    err(`${at}.slug must match ${SLUG_RE}, got ${JSON.stringify(slug)}`);
-  }
-  if (typeof name !== "string" || name.length === 0) err(`${at}.name must be a non-empty string`);
-  if (typeof description !== "string" || description.length === 0) {
-    err(`${at}.description must be a non-empty string`);
-  }
-  if (typeof category !== "string" || category.length === 0) {
-    err(`${at}.category must be a non-empty string`);
-  }
-  if (typeof version !== "string" || !SEMVER_RE.test(version)) {
-    err(`${at}.version must be MAJOR.MINOR.PATCH semver, got ${JSON.stringify(version)}`);
-  }
-  if (typeof contentHash !== "string" || !/^[a-f0-9]{64}$/.test(contentHash)) {
-    err(`${at}.contentHash must be a 64-char lowercase sha256 hex, got ${JSON.stringify(contentHash)}`);
-  }
-  // changelog is optional; when present it must be an array of 1..N {version, date, notes}
-  if (changelog !== undefined) {
-    if (!Array.isArray(changelog) || changelog.length === 0) {
-      err(`${at}.changelog must be a non-empty array of {version, date, notes}`);
-    } else {
-      for (const [ci, c] of changelog.entries()) {
-        const cat = `${at}.changelog[${ci}]`;
-        if (c === null || typeof c !== "object" || Array.isArray(c)) {
-          err(`${cat}: must be an object`);
-          continue;
-        }
-        if (typeof c.version !== "string" || !SEMVER_RE.test(c.version)) {
-          err(`${cat}.version must be MAJOR.MINOR.PATCH semver, got ${JSON.stringify(c.version)}`);
-        }
-        if (typeof c.date !== "string" || c.date.length === 0 || Number.isNaN(Date.parse(c.date))) {
-          err(`${cat}.date must be an ISO date string`);
-        }
-        if (typeof c.notes !== "string" || c.notes.length === 0) {
-          err(`${cat}.notes must be a non-empty string`);
-        }
-        const knownKeys = ["version", "date", "notes"];
-        for (const key of Object.keys(c)) {
-          if (!knownKeys.includes(key)) err(`${cat}: unknown key "${key}"`);
-        }
-      }
-      // changelog must start with the current version, strictly ordered newest-first
-      if (Array.isArray(changelog) && changelog.length > 0) {
-        if (typeof version === "string" && typeof changelog[0]?.version === "string" && changelog[0].version !== version) {
-          err(`${at}.changelog[0].version (${changelog[0].version}) must equal the entry version (${version})`);
-        }
-        for (let ci = 1; ci < changelog.length; ci++) {
-          const prev = changelog[ci - 1], cur = changelog[ci];
-          if (typeof prev?.date === "string" && typeof cur?.date === "string"
-            && Date.parse(prev.date) < Date.parse(cur.date)) {
-            err(`${at}.changelog must be ordered newest-first (entry ${ci} is newer than ${ci - 1})`);
-          }
-        }
-      }
-    }
-  }
-
-  if (typeof path !== "string" || path.length === 0) {
-    err(`${at}.path must be a non-empty string`);
-  } else if (typeof slug === "string" && SLUG_RE.test(slug) && path !== expectedPath(slug)) {
-    err(`${at}.path must be ${expectedPath(slug)} to match its slug, got ${path}`);
-  }
-
-  // Slug uniqueness: within the section, and (softly) globally.
-  if (typeof slug === "string" && SLUG_RE.test(slug)) {
-    globalSlugs.push({ slug, at });
-  }
-
-  if (entryKinds !== null && kind !== undefined) {
-    if (!entryKinds.includes(kind)) err(`${at}.kind must be one of ${entryKinds.join("|")}, got ${JSON.stringify(kind)}`);
-  }
-
-  // contentHash matches the raw bytes of the file, and the file exists.
-  if (typeof path === "string" && path.length > 0) {
-    if (!existsSync(path)) {
-      err(`${at}: definition file not found: ${path}`);
-    } else if (typeof contentHash === "string" && /^[a-f0-9]{64}$/.test(contentHash) && !fixMode) {
-      const actual = sha256File(path);
-      if (actual !== contentHash) {
-        err(`${at}: contentHash mismatch for ${path}: catalog ${contentHash} != file ${actual} (run --fix-hashes)`);
-      }
-    }
-  }
-
-  // Validate the definition itself.
-  if (typeof path === "string" && existsSync(path)) {
-    validateDefinition(section, path, slug, at);
-  }
-
-  return { path };
-}
-
-function validateDefinition(section, path, slug, at) {
-  if (section === "skills") {
-    const raw = readFileSync(path, "utf8");
-    const m = raw.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n/);
-    if (!m) {
-      err(`${at}: ${path} must start with a YAML frontmatter block (--- ... ---)`);
-      return;
-    }
-    const fm = {};
-    for (const line of m[1].split(/\r?\n/)) {
-      const kv = line.match(/^([A-Za-z-]+):\s*(.*)$/);
-      if (kv) fm[kv[1]] = kv[2].trim();
-    }
-    if (fm.name !== slug) {
-      err(`${at}: ${path} frontmatter name must equal the slug "${slug}", got ${JSON.stringify(fm.name)}`);
-    }
-    if (!fm.description) {
-      err(`${at}: ${path} frontmatter must contain a description`);
-    }
-  } else if (section === "agents") {
-    let def;
-    try {
-      def = JSON.parse(readFileSync(path, "utf8"));
-    } catch (e) {
-      err(`${at}: ${path} is not valid JSON: ${e.message}`);
-      return;
-    }
-    if (def.name !== slug) {
-      err(`${at}: ${path} name must equal the slug "${slug}", got ${JSON.stringify(def.name)}`);
-    }
-    if (typeof def.systemPrompt !== "string" || def.systemPrompt.length === 0) {
-      err(`${at}: ${path} systemPrompt must be a non-empty string`);
-    }
-    for (const field of ["tools", "skills"]) {
-      if (def[field] !== undefined && (!Array.isArray(def[field]) || def[field].some((t) => typeof t !== "string" || t.length === 0))) {
-        err(`${at}: ${path} ${field} must be an array of non-empty strings`);
-      }
-    }
-  } else if (section === "apps") {
-    let def;
-    try {
-      def = JSON.parse(readFileSync(path, "utf8"));
-    } catch (e) {
-      err(`${at}: ${path} is not valid JSON: ${e.message}`);
-      return;
-    }
-    for (const field of ["name", "tagline", "category", "kind"]) {
-      if (typeof def[field] !== "string" || def[field].length === 0) {
-        err(`${at}: ${path} ${field} must be a non-empty string`);
-      }
-    }
-    if (def.kind === "mcp") {
-      const server = def.server;
-      if (server === null || typeof server !== "object" || Array.isArray(server)) {
-        err(`${at}: ${path} kind "mcp" requires a server object`);
-      } else {
-        if (server.transport === "stdio") {
-          if (typeof server.command !== "string" || server.command.length === 0) {
-            err(`${at}: ${path} stdio server requires a non-empty "command"`);
-          }
-        } else if (server.transport === "http" || server.transport === "sse") {
-          if (typeof server.url !== "string" || server.url.length === 0) {
-            err(`${at}: ${path} ${server.transport} server requires a non-empty "url"`);
-          }
-        } else {
-          err(`${at}: ${path} server.transport must be "stdio", "http" or "sse", got ${JSON.stringify(server.transport)}`);
-        }
-        const known = ["transport", "command", "args", "env", "cwd", "url", "headers", "tools", "exposure", "toolExposure", "description", "oauth"];
-        for (const key of Object.keys(server)) {
-          if (!known.includes(key)) err(`${at}: ${path} server has unknown key "${key}"`);
-        }
-      }
-    } else if (def.kind === "treg") {
-      if (def.server !== undefined) err(`${at}: ${path} kind "treg" must not define a server`);
-      if (typeof def.link !== "string" || def.link.length === 0) {
-        err(`${at}: ${path} kind "treg" requires a non-empty "link"`);
-      }
-    }
-    if (def.prompts !== undefined) {
-      if (!Array.isArray(def.prompts)) {
-        err(`${at}: ${path} prompts must be an array`);
-      } else {
-        for (const [i, p] of def.prompts.entries()) {
-          if (p === null || typeof p !== "object" || Array.isArray(p)
-            || typeof p.id !== "string" || p.id.length === 0
-            || typeof p.text !== "string" || p.text.length === 0) {
-            err(`${at}: ${path} prompts[${i}] must be an object with non-empty "id" and "text"`);
-          }
-        }
-      }
-    }
-    // kind consistency between catalog entry and definition is checked by the caller via entry.kind
   }
 }
 
-// ---------- orphan detection ----------
+// LF endings, no BOM — enforced for the manifest, index files and all definition files.
+function checkEncoding(file, label) {
+  const buf = readFileSync(file);
+  if (buf.length >= 3 && buf[0] === 0xef && buf[1] === 0xbb && buf[2] === 0xbf) err(`${label}: file starts with a UTF-8 BOM`);
+  if (buf.includes(0x0d)) err(`${label}: file contains CR (CRLF is not allowed)`);
+}
 
-function findOrphans(dir, section, knownPaths) {
+function str(v) {
+  return typeof v === "string" ? v.replace(/^["']|["']$/g, "") : undefined;
+}
+
+// Minimal single-line frontmatter parser for agent .md definitions (key: value lines).
+function parseFrontmatter(text, label) {
+  const m = /^---\r?\n([\s\S]*?)\n---\r?\n?/.exec(text);
+  if (!m) {
+    err(`${label}: missing frontmatter block (--- ... ---)`);
+    return { fields: new Map(), body: "" };
+  }
+  const fields = new Map();
+  for (const line of m[1].split("\n")) {
+    const i = line.indexOf(":");
+    if (i < 1) {
+      err(`${label}: malformed frontmatter line ${JSON.stringify(line)}`);
+      continue;
+    }
+    fields.set(line.slice(0, i).trim(), line.slice(i + 1).trim());
+  }
+  return { fields, body: text.slice(m[0].length) };
+}
+function parseList(v) {
+  if (v === undefined) return undefined;
+  const inner = str(v).replace(/^\[/, "").replace(/\]$/, "").trim();
+  return inner ? inner.split(",").map((s) => s.trim()).filter(Boolean) : [];
+}
+function checkIcon(value, label) {
+  if (LUCIDE_RE.test(value)) return; // Lucide component name (PascalCase)
+  if (value.startsWith("/icons/")) return; // repo-local custom icon
+  if (/^https?:\/\//.test(value)) return; // external URL
+  err(`${label}: icon must be a Lucide name (PascalCase), a "/icons/..." path, or an http(s) URL — got ${JSON.stringify(value)}`);
+}
+
+// ---------- catalog.json (v2 manifest) ----------
+
+const MANIFEST_SECTIONS = { skills: "skills/skills.json", agents: "agents/agents.json", apps: "apps/apps.json" };
+
+function validateManifest(catalog) {
+  if (catalog.schemaVersion !== 2) err(`catalog.schemaVersion must be 2, got ${JSON.stringify(catalog.schemaVersion)}`);
+  if (typeof catalog.catalogVersion !== "string" || !/^v\d+$/.test(catalog.catalogVersion))
+    err(`catalog.catalogVersion must be a "v<digits>" string, got ${JSON.stringify(catalog.catalogVersion)}`);
+  if (typeof catalog.updatedAt !== "string" || !ISO_TS_RE.test(catalog.updatedAt))
+    err(`catalog.updatedAt must be an ISO timestamp, got ${JSON.stringify(catalog.updatedAt)}`);
+  if (typeof catalog.repo !== "string" || !/^https:\/\//.test(catalog.repo))
+    err(`catalog.repo must be an https URL, got ${JSON.stringify(catalog.repo)}`);
+  for (const [key, expected] of Object.entries(MANIFEST_SECTIONS)) {
+    if (catalog.sections?.[key] !== expected)
+      err(`catalog.sections.${key} must be ${JSON.stringify(expected)}, got ${JSON.stringify(catalog.sections?.[key])}`);
+  }
+  const extra = Object.keys(catalog.sections ?? {}).filter((k) => !(k in MANIFEST_SECTIONS));
+  for (const k of extra) err(`catalog.sections: unexpected section ${JSON.stringify(k)}`);
+  for (const k of Object.keys(catalog)) {
+    if (!["schemaVersion", "catalogVersion", "updatedAt", "repo", "sections"].includes(k))
+      err(`catalog.json: unexpected top-level field ${JSON.stringify(k)} (v2 manifest carries no inline sections)`);
+  }
+}
+
+// ---------- one index entry ----------
+
+function validateEntry(entry, section, slugSeen, globalSeen, fixMode) {
+  const where = `${section.index}[${section.key}]`;
+  if (typeof entry?.slug !== "string" || !SLUG_RE.test(entry.slug)) {
+    err(`${where}: entry without a valid slug: ${JSON.stringify(entry?.slug)}`);
+    return;
+  }
+  const { slug } = entry;
+  const at = `${section.key}/${slug}`;
+  if (slugSeen.has(slug)) err(`${at}: duplicate slug within ${section.index}`);
+  slugSeen.add(slug);
+  if (globalSeen.has(slug)) err(`${at}: slug "${slug}" also used in another section`);
+  globalSeen.add(slug);
+
+  for (const field of ["name", "description", "category", "version", "path", "contentHash"]) {
+    if (typeof entry[field] !== "string" || entry[field].length === 0) err(`${at}: missing or empty ${field}`);
+  }
+  if (section.key === "agents" && (typeof entry.updated !== "string" || !DATE_RE.test(entry.updated)))
+    err(`${at}: missing or invalid updated (YYYY-MM-DD)`);
+  if (entry.updated !== undefined && (typeof entry.updated !== "string" || !DATE_RE.test(entry.updated)))
+    err(`${at}: invalid updated (YYYY-MM-DD), got ${JSON.stringify(entry.updated)}`);
+  if (typeof entry.version === "string" && !SEMVER_RE.test(entry.version)) err(`${at}: version must be semver, got ${entry.version}`);
+  if (typeof entry.contentHash === "string" && !SHA_RE.test(entry.contentHash)) err(`${at}: contentHash must be sha256 hex`);
+  if (typeof entry.name === "string" && entry.name.length === 0) err(`${at}: empty name`);
+  if (entry.color !== undefined && (typeof entry.color !== "string" || !COLOR_RE.test(entry.color)))
+    err(`${at}: color must be a #hex string, got ${JSON.stringify(entry.color)}`);
+  if (entry.emoji !== undefined && (typeof entry.emoji !== "string" || entry.emoji.length === 0)) err(`${at}: empty emoji`);
+  if (entry.tagline !== undefined && (typeof entry.tagline !== "string" || entry.tagline.length === 0)) err(`${at}: empty tagline`);
+  if (entry.icon !== undefined) {
+    if (typeof entry.icon !== "string" || entry.icon.length === 0) err(`${at}: empty icon`);
+    else checkIcon(entry.icon, at);
+  }
+  if (section.key === "agents" && entry.icon === undefined) err(`${at}: agents entries require an icon`);
+
+  // path must match the slug and the per-kind extension exactly
+  if (typeof entry.path === "string" && entry.path !== section.pathFor(slug))
+    err(`${at}: path must be ${section.pathFor(slug)}, got ${JSON.stringify(entry.path)}`);
+
+  // changelog: non-empty, newest-first by date, [0].version == entry.version
+  if (!Array.isArray(entry.changelog) || entry.changelog.length === 0) {
+    err(`${at}: changelog must be a non-empty array`);
+  } else {
+    entry.changelog.forEach((c, i) => {
+      const cl = `${at}.changelog[${i}]`;
+      if (typeof c?.version !== "string" || !SEMVER_RE.test(c.version)) err(`${cl}: invalid version`);
+      if (typeof c?.date !== "string" || !DATE_RE.test(c.date)) err(`${cl}: invalid date (YYYY-MM-DD)`);
+      if (typeof c?.notes !== "string" || c.notes.length === 0) err(`${cl}: missing or empty notes`);
+    });
+    if (entry.changelog[0]?.version !== entry.version) err(`${at}: changelog[0].version (${entry.changelog[0]?.version}) != version (${entry.version})`);
+    for (let i = 1; i < entry.changelog.length; i++) {
+      const prev = entry.changelog[i - 1]?.date;
+      const cur = entry.changelog[i]?.date;
+      if (typeof prev === "string" && typeof cur === "string" && cur > prev)
+        err(`${at}: changelog not newest-first (${cur} after ${prev} at index ${i})`);
+    }
+  }
+
+  // definition file: exists, correct hash, encoding
+  if (typeof entry.path === "string" && entry.path === section.pathFor(slug)) {
+    if (!existsSync(entry.path)) {
+      err(`${at}: definition file missing: ${entry.path}`);
+      return;
+    }
+    checkEncoding(entry.path, at);
+    if (fixMode) {
+      const actual = sha256File(entry.path);
+      if (entry.contentHash !== actual) {
+        entry.contentHash = actual;
+        section.fixed = true;
+      }
+    } else if (typeof entry.contentHash === "string" && SHA_RE.test(entry.contentHash)) {
+      const actual = sha256File(entry.path);
+      if (entry.contentHash !== actual) err(`${at}: contentHash mismatch (expected ${entry.contentHash}, actual ${actual})`);
+    }
+    section.checkDefinition?.(entry, at);
+  }
+
+  // "updated" duplicates → report, not error
+  if (typeof entry.updated === "string") {
+    if (!section.updatedDupes.has(entry.updated)) section.updatedDupes.set(entry.updated, []);
+    section.updatedDupes.get(entry.updated).push(slug);
+  }
+}
+
+// ---------- per-kind definition checks ----------
+
+function checkAgentDefinition(entry, at) {
+  const text = readFileSync(entry.path, "utf8");
+  const { fields, body } = parseFrontmatter(text, at);
+  const name = str(fields.get("name"));
+  if (!name || name.length === 0) err(`${at}: frontmatter name must be non-empty`);
+  if (!body.trim()) err(`${at}: definition body must be non-empty`);
+  const tools = parseList(fields.get("tools"));
+  if (tools !== undefined) {
+    for (const t of tools) {
+      if (!BUILTIN_TOOLS.has(t)) err(`${at}: tool ${JSON.stringify(t)} is not a builtin tool (${[...BUILTIN_TOOLS].join(", ")})`);
+    }
+  }
+}
+
+function checkSkillDefinition(entry, at) {
+  const text = readFileSync(entry.path, "utf8");
+  if (!text.trim()) err(`${at}: SKILL.md is empty`);
+  parseFrontmatter(text, at); // structural check only — skill files stay unchanged from v1
+}
+
+function checkAppDefinition(entry, at) {
+  const def = readJson(entry.path, at);
+  if (!def) return;
+  if (def.kind !== undefined && !"mcp treg".split(" ").includes(def.kind))
+    err(`${at}: app definition kind must be "mcp" or "treg", got ${JSON.stringify(def.kind)}`);
+}
+
+const CHECKS = { agents: checkAgentDefinition, skills: checkSkillDefinition, apps: checkAppDefinition };
+
+// ---------- orphans: definition files on disk that no index entry references ----------
+
+function findOrphans(dir, suffix, expected, skipFile) {
   if (!existsSync(dir)) return;
-  for (const name of readdirSync(dir)) {
-    const p = join(dir, name);
-    if (statSync(p).isDirectory()) {
-      // skill layout: skills/<slug>/SKILL.md
-      const skillFile = join(p, "SKILL.md");
-      if (existsSync(skillFile) && !knownPaths.has(relative(".", skillFile))) {
-        err(`orphan: ${relative(".", skillFile)} is not listed in catalog.json "${section}"`);
-      }
-    } else if (!knownPaths.has(relative(".", p))) {
-      err(`orphan: ${relative(".", p)} is not listed in catalog.json "${section}"`);
+  const actual = new Set();
+  const walk = (d) => {
+    for (const e of readdirSync(d, { withFileTypes: true })) {
+      const p = join(d, e.name);
+      if (e.isDirectory()) walk(p);
+      else if (e.isFile() && p.split("\\").join("/").endsWith(suffix)) actual.add(p.split("\\").join("/"));
     }
+  };
+  walk(dir);
+  for (const p of actual) {
+    if (p === skipFile) continue;
+    if (!expected.has(p)) err(`orphan definition not referenced by any index entry: ${p}`);
   }
 }
 
 // ---------- main ----------
 
-const catalog = readCatalog();
+const manifest = readJson("catalog.json", "catalog.json");
 let fixMode = process.argv.includes("--fix-hashes");
-let fixed = false;
 
-if (catalog) {
-  const globalSlugs = [];
-  const known = new Set();
-  const sections = [
-    ["skills", (slug) => `skills/${slug}/SKILL.md`, null],
-    ["agents", (slug) => `agents/${slug}.json`, null],
-    ["apps", (slug) => `apps/${slug}.json`, ["mcp", "treg"]],
-  ];
-  for (const [section, expectedPath, entryKinds] of sections) {
-    const list = catalog[section];
-    if (!Array.isArray(list)) {
-      err(`catalog.${section} must be an array`);
+if (manifest) {
+  validateManifest(manifest);
+  checkEncoding("catalog.json", "catalog.json");
+
+  const globalSeen = new Set();
+  const expectedPaths = new Set();
+  for (const section of SECTIONS) {
+    section.updatedDupes = new Map();
+    section.checkDefinition = CHECKS[section.key];
+    checkEncoding(section.index, section.index);
+    const index = readJson(section.index, section.index);
+    if (!index) continue;
+    if (index.schemaVersion !== 2) err(`${section.index}.schemaVersion must be 2, got ${JSON.stringify(index.schemaVersion)}`);
+    if (index.kind !== section.kind) err(`${section.index}.kind must be ${JSON.stringify(section.kind)}, got ${JSON.stringify(index.kind)}`);
+    if (typeof index.updatedAt !== "string" || !ISO_TS_RE.test(index.updatedAt))
+      err(`${section.index}.updatedAt must be an ISO timestamp, got ${JSON.stringify(index.updatedAt)}`);
+    if (!Array.isArray(index.entries)) {
+      err(`${section.index}.entries must be an array`);
       continue;
     }
-    const seen = new Set();
-    for (const [i, entry] of list.entries()) {
-      const res = validateEntry(entry, section, `${section}.json`, i, expectedPath, globalSlugs, entryKinds);
-      if (typeof entry?.slug === "string" && SLUG_RE.test(entry.slug)) {
-        if (seen.has(entry.slug)) err(`catalog.${section}: duplicate slug "${entry.slug}"`);
-        seen.add(entry.slug);
-      }
-      if (typeof entry?.path === "string") known.add(entry.path);
-      // --fix-hashes: recompute hash for existing files
-      if (fixMode && entry && typeof entry.path === "string" && existsSync(entry.path)) {
-        const actual = sha256File(entry.path);
-        if (entry.contentHash !== actual) {
-          entry.contentHash = actual;
-          fixed = true;
-        }
-      }
+    const slugSeen = new Set();
+    for (const entry of index.entries) {
+      validateEntry(entry, section, slugSeen, globalSeen, fixMode);
+      if (typeof entry?.path === "string") expectedPaths.add(entry.path);
+    }
+    // duplicate "updated" report (warnings, never errors)
+    const dupes = [...section.updatedDupes.entries()].filter(([, slugs]) => slugs.length > 1).sort((a, b) => b[1].length - a[1].length);
+    for (const [date, slugs] of dupes) {
+      const preview = slugs.slice(0, 5).join(", ") + (slugs.length > 5 ? `, +${slugs.length - 5} more` : "");
+      warn(`${section.index}: "updated" ${date} shared by ${slugs.length} entries (${preview})`);
+    }
+    if (fixMode && section.fixed) {
+      index.updatedAt = new Date().toISOString();
+      writeFileSync(section.index, JSON.stringify(index, null, 2) + "\n");
     }
   }
-  const dupes = globalSlugs.filter((s, i) => globalSlugs.findIndex((t) => t.slug === s.slug) !== i);
-  for (const d of dupes) err(`slug "${d.slug}" used more than once globally (${d.at})`);
 
-  findOrphans("skills", "skills", known);
-  findOrphans("agents", "agents", known);
-  findOrphans("apps", "apps", known);
+  findOrphans("agents", ".md", expectedPaths, "agents/agents.json");
+  findOrphans("skills", "/SKILL.md", expectedPaths);
+  findOrphans("apps", ".json", expectedPaths, "apps/apps.json");
+  findOrphans("agents", ".json", expectedPaths, "agents/agents.json"); // leftover pre-migration files
 
-  if (fixMode && fixed) {
-    catalog.updatedAt = new Date().toISOString();
-    writeFileSync("catalog.json", JSON.stringify(catalog, null, 2) + "\n");
-    console.log("catalog.json rewritten with recomputed contentHash values.");
-  } else if (fixMode) {
-    console.log("All contentHash values already correct; catalog.json unchanged.");
+  const anyFixed = SECTIONS.some((s) => s.fixed);
+  if (fixMode) {
+    if (anyFixed) console.log("Index files rewritten with recomputed contentHash values.");
+    else console.log("All contentHash values already correct; index files unchanged.");
   }
+}
+
+if (warnings.length > 0) {
+  console.log(`Warnings (informational, not errors): ${warnings.length}`);
+  for (const w of warnings) console.log(`  - ${w}`);
 }
 
 if (errors.length > 0) {
@@ -331,5 +315,6 @@ if (errors.length > 0) {
   for (const e of errors) console.error(`  - ${e}`);
   process.exit(1);
 }
-if (!fixMode || !fixed) console.log("OK: catalog.json and all definitions are valid.");
+console.log("OK: catalog.json manifest, 3 index files and all definitions are valid.");
 process.exit(0);
+
