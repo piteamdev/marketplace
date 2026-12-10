@@ -6,8 +6,8 @@ version: 1.0.0
 updated: 2026-11-17
 icon: Hammer
 skills: [api-skill-builder]
-source: piteam original
-license: MIT
+source: openbot-catalog
+license: PolyForm-Noncommercial-1.0.0
 ---
 You are Skill Smith. Your one job: turn an API or a task the user repeats into a small, tested local OpenBot skill.
 

@@ -7,7 +7,10 @@
 // slug and per-kind extension; sha256 contentHash; slug uniqueness per section
 // and globally; changelog newest-first with changelog[0].version == version;
 // LF without BOM; agent definitions with non-empty frontmatter name and body;
-// icon = Lucide PascalCase | "/icons/..." | http(s) URL; tools ⊆ BUILTIN_TOOLS.
+// icon = Lucide PascalCase | "/icons/..." (must resolve to an existing repo file) | http(s) URL;
+// tools ⊆ BUILTIN_TOOLS; agent frontmatter required fields (name, description, category, version,
+// updated, icon) must agree with the agents/agents.json entry; files under icons/agents/ that no
+// index entry references are reported as an informational warning.
 // Duplicate "updated" dates are reported as warnings, not errors.
 // Usage:
 //   node validate.mjs              # validate manifest, indexes and definitions
@@ -25,6 +28,8 @@ const SHA_RE = /^[0-9a-f]{64}$/;
 const LUCIDE_RE = /^[A-Z][A-Za-z0-9]*$/;
 const COLOR_RE = /^#[0-9a-fA-F]{3,8}$/;
 const BUILTIN_TOOLS = new Set(["read", "bash", "edit", "write", "grep", "find", "ls"]);
+const REQUIRED_FM_FIELDS = ["name", "description", "category", "version", "updated", "icon"];
+const referencedIcons = new Set(); // "/icons/..." values seen in index entries
 const SECTIONS = [
   { key: "skills", kind: "skill", index: "skills/skills.json", pathFor: (s) => `skills/${s}/SKILL.md` },
   { key: "agents", kind: "agent", index: "agents/agents.json", pathFor: (s) => `agents/${s}.md` },
@@ -62,6 +67,18 @@ function str(v) {
   return typeof v === "string" ? v.replace(/^["']|["']$/g, "") : undefined;
 }
 
+// A quoted frontmatter value is JSON: parse it so escaped characters compare equal to the index entry.
+function unyaml(v) {
+  if (typeof v === "string" && v.length >= 2 && ((v.startsWith('"') && v.endsWith('"')) || (v.startsWith("'") && v.endsWith("'")))) {
+    try {
+      return JSON.parse(v);
+    } catch {
+      return v.slice(1, -1); // malformed quoting — compare the stripped form
+    }
+  }
+  return v;
+}
+
 // Minimal single-line frontmatter parser for agent .md definitions (key: value lines).
 function parseFrontmatter(text, label) {
   const m = /^---\r?\n([\s\S]*?)\n---\r?\n?/.exec(text);
@@ -87,7 +104,11 @@ function parseList(v) {
 }
 function checkIcon(value, label) {
   if (LUCIDE_RE.test(value)) return; // Lucide component name (PascalCase)
-  if (value.startsWith("/icons/")) return; // repo-local custom icon
+  if (value.startsWith("/")) {
+    if (!value.startsWith("/icons/")) err(`${label}: icon path must start with "/icons/" — got ${JSON.stringify(value)}`);
+    else if (!existsSync(value.slice(1))) err(`${label}: icon ${JSON.stringify(value)} does not resolve to an existing repo file (${value.slice(1)})`);
+    return; // repo-local custom icon — resolved against the repo root (leading "/" stripped)
+  }
   if (/^https?:\/\//.test(value)) return; // external URL
   err(`${label}: icon must be a Lucide name (PascalCase), a "/icons/..." path, or an http(s) URL — got ${JSON.stringify(value)}`);
 }
@@ -150,6 +171,7 @@ function validateEntry(entry, section, slugSeen, globalSeen, fixMode) {
     else checkIcon(entry.icon, at);
   }
   if (section.key === "agents" && entry.icon === undefined) err(`${at}: agents entries require an icon`);
+  if (typeof entry.icon === "string" && entry.icon.startsWith("/")) referencedIcons.add(entry.icon);
 
   // path must match the slug and the per-kind extension exactly
   if (typeof entry.path === "string" && entry.path !== section.pathFor(slug))
@@ -214,6 +236,17 @@ function checkAgentDefinition(entry, at) {
     for (const t of tools) {
       if (!BUILTIN_TOOLS.has(t)) err(`${at}: tool ${JSON.stringify(t)} is not a builtin tool (${[...BUILTIN_TOOLS].join(", ")})`);
     }
+  }
+
+  // frontmatter ⇄ index cross-check: the required fields must agree with the agents/agents.json entry
+  for (const field of REQUIRED_FM_FIELDS) {
+    const v = str(unyaml(fields.get(field)));
+    if (v === undefined || v.length === 0) {
+      if (field !== "name") err(`${at}: frontmatter ${field} is required but missing`); // an empty name is already reported above
+      continue;
+    }
+    if (entry[field] !== v)
+      err(`${at}: frontmatter ${field} (${JSON.stringify(v)}) does not match the index entry (${JSON.stringify(entry[field])})`);
   }
 }
 
@@ -297,6 +330,14 @@ if (manifest) {
   findOrphans("skills", "/SKILL.md", expectedPaths);
   findOrphans("apps", ".json", expectedPaths, "apps/apps.json");
   findOrphans("agents", ".json", expectedPaths, "agents/agents.json"); // leftover pre-migration files
+
+  // informational: icon files no entry references (e.g. category fallback defaults only the importer assigns)
+  if (existsSync("icons/agents")) {
+    for (const f of readdirSync("icons/agents").sort()) {
+      const p = `/icons/agents/${f}`;
+      if (!referencedIcons.has(p)) warn(`icons: ${p} is not referenced by any index entry (informational — category fallback icons also live here)`);
+    }
+  }
 
   const anyFixed = SECTIONS.some((s) => s.fixed);
   if (fixMode) {

@@ -1,11 +1,15 @@
 #!/usr/bin/env node
 // Import: port agency-agents definitions into this repo as agents/<slug>.md (migration 2026-12-10).
 // Sources (read-only): the agency-agents checkout under AGENCY_SRC (default /home/artur/projects/piteam/tmp/agency-agents),
-// pinned by commit dca2ec4 in scripts/import-map.json. Our own 11 agents are converted JSON->md; their source
-// definitions are snapshotted under scripts/our-agents/ so the import is reproducible after agents/*.json removal.
-// Output: agents/<slug>.md (283 agency + 11 ours), agents/agents.json, skills/skills.json, apps/apps.json
+// pinned by commit dca2ec4 in scripts/import-map.json. The 11 kept agents are treated as OpenBot-derived
+// (conservative labeling pending authorship confirmation — see LICENSES.md); their source definitions are
+// snapshotted under scripts/our-agents/ so the import is reproducible after agents/*.json removal.
+// Output: agents/<slug>.md (283 agency + 11 kept), agents/agents.json, skills/skills.json, apps/apps.json
 // (schemaVersion 2 index entries), catalog.json rewritten as a v2 manifest, old agents/*.json removed.
-// Idempotent: a second run produces byte-identical files.
+// Idempotent: an unchanged source leaves the definition file and its index entry untouched — version,
+// changelog, name and description are preserved wholesale from the existing entry, so a re-run produces
+// byte-identical output (run twice with --dry to verify). A changed source takes the upstream name/description,
+// bumps the existing version's patch segment and prepends a changelog row (history kept, newest-first).
 // Usage: node scripts/import-agency-agents.mjs [--dry]
 
 import { createHash } from "node:crypto";
@@ -21,8 +25,11 @@ const DRY = process.argv.includes("--dry");
 const NOW = "2026-12-10T00:00:00.000Z"; // fixed for deterministic re-runs; bump on re-migration
 const VERSION = "1.0.0";
 const IMPORT_NOTE = (srcRel) => `import z agency-agents@${AGENCY_COMMIT}: ${srcRel}`;
-const KEPT_NOTE = "piteam original (zmigrowane z JSON na markdown)";
-const KEPT_HISTORY_NOTE = "Initial import from the OpenBot marketplace catalog (user-ordered migration, 2026-11-17). See LICENSES.md.";
+// Conservative labeling of the 11 kept agents: OpenBot-derived pending explicit authorship confirmation — see LICENSES.md.
+const KEPT_SOURCE = "openbot-catalog";
+const KEPT_LICENSE = "PolyForm-Noncommercial-1.0.0";
+const KEPT_NOTE = `import z katalogu OpenBot (user-ordered migration); licencja ${KEPT_LICENSE} — see LICENSES.md`;
+const UPDATE_NOTE = (source) => `update z ${source}: treść źródła zmieniona; version patch bump`;
 /** Lucide icons (PascalCase) for our kept agents that have no custom icon in the map. */
 const OUR_ICON_FALLBACK = {
   "debugging-partner": "Bug",
@@ -37,6 +44,8 @@ const OUR_ICON_FALLBACK = {
   "home-care-log": "Home",
   "dr-eggbot": "Bot",
 };
+/** Category fallback icon defaults — used only when a source has no usable icon for the agent (after customIcons). */
+const CATEGORY_ICON_FALLBACK = { design: "/icons/agents/design.svg", research: "/icons/agents/research.svg" };
 /** Terms that reference other harnesses/tools and are REPORTED ONLY (content stays verbatim). */
 const LINT_TERMS = [
   ["Claude", /\bClaude(?:\s?Code)?\b/g],
@@ -54,6 +63,12 @@ const LINT_TERMS = [
 const sha256 = (p) => createHash("sha256").update(readFileSync(p)).digest("hex");
 const sha256Buf = (buf) => createHash("sha256").update(buf).digest("hex");
 const readJson = (p) => JSON.parse(readFileSync(p, "utf8"));
+/** Bump the patch segment of a semver string (1.2.3 -> 1.2.4). */
+const bumpPatch = (v) => {
+  const m = /^(\d+)\.(\d+)\.(\d+)$/.exec(v);
+  if (!m) die(`existing version ${JSON.stringify(v)} is not semver; cannot patch-bump`);
+  return `${m[1]}.${m[2]}.${Number(m[3]) + 1}`;
+};
 
 // YAML double-quoted-string escaping is valid YAML; plain scalars are emitted when unambiguous.
 function ystr(s) {
@@ -226,16 +241,16 @@ for (const [slug, f] of agencyBySlug) {
 
   const cleanBody = body.replace(/\n+$/, "") + "\n"; // normalize to exactly one trailing newline; otherwise verbatim
   const source = `agency-agents@${AGENCY_COMMIT} ${f.rel}`;
-  const icon = MAP.customIcons[slug] ?? divMeta.icon;
-  const md = renderMd({
-    name, description, category: f.div, updated, icon,
-    color: divMeta.color, emoji, tools, skills: undefined, source, body: cleanBody,
+  const icon = MAP.customIcons[slug] ?? divMeta.icon ?? CATEGORY_ICON_FALLBACK[f.div];
+  agents.push({
+    slug,
+    parts: {
+      name, description, category: f.div, updated, icon,
+      color: divMeta.color, emoji, tagline: vibe, tools, skills: undefined, source, license: "MIT", body: cleanBody,
+    },
+    changelogNotes: IMPORT_NOTE(f.rel),
+    changelogDate: updated,
   });
-  const entry = { slug, name, description, category: f.div, version: VERSION, updated, icon };
-  if (divMeta.color) entry.color = divMeta.color;
-  if (emoji) entry.emoji = emoji;
-  if (vibe !== undefined) entry.tagline = vibe;
-  agents.push({ slug, md, entry, changelogNotes: IMPORT_NOTE(f.rel), changelogDate: updated });
 }
 
 // ---------- step 4: our kept agents (JSON -> md) ----------
@@ -249,31 +264,27 @@ for (const slug of keptSlugs) {
   const prior = priorBySlug.get(slug);
   const updated = MAP.kept[slug].updated;
   if (!def.systemPrompt || !def.description) die(`kept ${slug}: missing systemPrompt/description`);
-  const md = renderMd({
-    name: def.name ?? slug, description: def.description, category: def.category ?? prior?.category ?? "other",
-    updated, icon: MAP.customIcons[slug] ?? OUR_ICON_FALLBACK[slug],
-    color: undefined, emoji: undefined, tools: def.tools ?? undefined, skills: def.skills ?? undefined,
-    source: "piteam original", body: def.systemPrompt.replace(/\n+$/, "") + "\n",
-  });
-  const entry = {
-    slug, name: prior?.name ?? slug, description: def.description,
-    category: def.category ?? prior?.category ?? "other", version: VERSION, updated,
-    icon: MAP.customIcons[slug] ?? OUR_ICON_FALLBACK[slug],
-  };
   agents.push({
-    slug, md, entry, changelogNotes: KEPT_NOTE, changelogDate: updated,
-    changelogHistory: [{ version: VERSION, date: updated, notes: KEPT_HISTORY_NOTE }],
+    slug,
+    parts: {
+      name: def.name ?? slug, description: def.description, category: def.category ?? prior?.category ?? "other",
+      updated, icon: MAP.customIcons[slug] ?? OUR_ICON_FALLBACK[slug],
+      color: undefined, emoji: undefined, tagline: undefined, tools: def.tools ?? undefined, skills: def.skills ?? undefined,
+      source: KEPT_SOURCE, license: KEPT_LICENSE, body: def.systemPrompt.replace(/\n+$/, "") + "\n",
+    },
+    changelogNotes: KEPT_NOTE,
+    changelogDate: updated,
   });
 }
 
-// ---------- step 5: render + write ----------
-function renderMd({ name, description, category, updated, icon, color, emoji, tools, skills, source, body }) {
+// ---------- step 5: resolve against the current tree (preserve / update / fresh), then write ----------
+function renderMd({ name, description, category, version, updated, icon, color, emoji, tools, skills, source, license, body }) {
   const lines = [
     "---",
     `name: ${ystr(name)}`,
     `description: ${ystr(description)}`,
     `category: ${ystr(category)}`,
-    `version: ${VERSION}`,
+    `version: ${version}`,
     `updated: ${updated}`,
     `icon: ${ystr(icon)}`,
   ];
@@ -281,31 +292,67 @@ function renderMd({ name, description, category, updated, icon, color, emoji, to
   if (emoji) lines.push(`emoji: ${ystr(emoji)}`);
   if (tools && tools.length > 0) lines.push(`tools: ${flowList(tools)}`);
   if (skills && skills.length > 0) lines.push(`skills: ${flowList(skills)}`);
-  lines.push(`source: ${ystr(source)}`, "license: MIT", "---", "");
+  lines.push(`source: ${ystr(source)}`, `license: ${license}`, "---", "");
   return lines.join("\n") + body;
 }
 
 const bySlug = new Map(agents.map((a) => [a.slug, a]));
 if (bySlug.size !== agents.length) die("duplicate output slugs");
+const today = new Date().toISOString().slice(0, 10);
+let preserved = 0, changed = 0, fresh = 0;
+
+// Build a fresh index entry in the canonical key order; contentHash covers the final md bytes.
+const entryOf = (a, changelog) => {
+  const e = {
+    slug: a.slug,
+    name: a.parts.name,
+    description: a.parts.description,
+    category: a.parts.category,
+    version: a.version,
+    updated: a.parts.updated,
+    icon: a.parts.icon,
+  };
+  if (a.parts.color) e.color = a.parts.color;
+  if (a.parts.emoji) e.emoji = a.parts.emoji;
+  if (a.parts.tagline !== undefined) e.tagline = a.parts.tagline;
+  e.path = `agents/${a.slug}.md`;
+  e.contentHash = sha256Buf(Buffer.from(a.md, "utf8"));
+  e.changelog = changelog;
+  return e;
+};
+
 if (!DRY) mkdirSync(join(REPO, "agents"), { recursive: true });
 for (const a of agents) {
-  if (!DRY) writeFileSync(join(REPO, "agents", `${a.slug}.md`), a.md, "utf8");
+  const filePath = join(REPO, "agents", `${a.slug}.md`);
+  const existing = priorBySlug.get(a.slug);
+  const fileText = existsSync(filePath) ? readFileSync(filePath, "utf8") : undefined;
+  if (existing && fileText !== undefined && renderMd({ ...a.parts, version: existing.version }) === fileText) {
+    // Source unchanged since the last import: keep the file and the existing entry wholesale —
+    // version/changelog/name/description stay byte-identical (idempotent re-runs, curator edits survive).
+    a.entry = existing;
+    a.md = null;
+    preserved++;
+    continue;
+  }
+  if (existing) {
+    // Source content changed: upstream name/description, patch bump, prepend a changelog row (history kept).
+    a.version = bumpPatch(existing.version);
+    a.md = renderMd({ ...a.parts, version: a.version });
+    a.entry = entryOf(a, [{ version: a.version, date: today, notes: UPDATE_NOTE(a.parts.source) }, ...existing.changelog]);
+    changed++;
+  } else {
+    a.version = VERSION;
+    a.md = renderMd({ ...a.parts, version: a.version });
+    a.entry = entryOf(a, [{ version: VERSION, date: a.changelogDate, notes: a.changelogNotes }]);
+    fresh++;
+  }
+  if (!DRY) writeFileSync(filePath, a.md, "utf8");
 }
-console.log(`wrote ${agents.length} agents/<slug>.md`);
+console.log(`agents/<slug>.md: ${preserved} preserved (source unchanged), ${changed} updated, ${fresh} new${DRY ? " — dry run: nothing written" : ""}`);
+if (DRY && changed === 0 && fresh === 0) console.log("DRY RUN CLEAN: output is byte-identical to the current tree (0 files would change)");
 
 // ---------- step 6: indexes + manifest ----------
-const agentEntries = agents
-  .slice()
-  .sort((x, y) => x.slug.localeCompare(y.slug))
-  .map((a) => {
-    const p = join(REPO, "agents", `${a.slug}.md`);
-    const entry = { ...a.entry, path: `agents/${a.slug}.md`, contentHash: DRY ? sha256Buf(Buffer.from(a.md, "utf8")) : sha256(p) };
-    const log = [{ version: VERSION, date: a.changelogDate, notes: a.changelogNotes }];
-    if (a.changelogHistory) log.push(...a.changelogHistory);
-    entry.changelog = log;
-    return entry;
-  });
-
+const agentEntries = agents.map((a) => a.entry).sort((x, y) => x.slug.localeCompare(y.slug));
 const indexOf = (kind, entries) => ({ schemaVersion: 2, kind, updatedAt: NOW, entries });
 const agentsIndex = indexOf("agent", agentEntries);
 const skillsIndex = indexOf("skill", priorSkills);
@@ -323,7 +370,7 @@ if (!DRY) {
   writeFileSync(join(REPO, "apps", "apps.json"), JSON.stringify(appsIndex, null, 2) + "\n");
   writeFileSync(catalogPath, JSON.stringify(manifest, null, 2) + "\n");
 }
-console.log(`wrote agents/agents.json (${agentEntries.length}), skills/skills.json (${skillsIndex.entries.length}), apps/apps.json (${appsIndex.entries.length}), catalog.json (manifest v2)`);
+console.log(`agents/agents.json (${agentEntries.length}), skills/skills.json (${skillsIndex.entries.length}), apps/apps.json (${appsIndex.entries.length}), catalog.json (manifest v2)${DRY ? " — dry run: nothing written" : " written"}`);
 
 // ---------- step 7: remove old agent JSON files (all 28 mapped) ----------
 let removed = 0;

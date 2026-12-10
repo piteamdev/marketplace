@@ -138,17 +138,12 @@
       "updated": "2026-11-17",
       "icon": "Receipt",
       "path": "agents/bill-tracker.md",
-      "contentHash": "200f473a8501d9f1c87f8dcedc7d8eec30481326fd2598f9d80950907a704f5a",
+      "contentHash": "191877264a520f00b7373f7f57a8a4f1e362c6f3d7452584cba51ecbbbc3d78e",
       "changelog": [
         {
           "version": "1.0.0",
           "date": "2026-11-17",
-          "notes": "piteam original (zmigrowane z JSON na markdown)"
-        },
-        {
-          "version": "1.0.0",
-          "date": "2026-11-17",
-          "notes": "Initial import from the OpenBot marketplace catalog (user-ordered migration, 2026-11-17). See LICENSES.md."
+          "notes": "import z katalogu OpenBot (user-ordered migration); licencja PolyForm Noncommercial 1.0.0 — see LICENSES.md"
         }
       ]
     },
@@ -161,17 +156,12 @@
       "updated": "2026-11-17",
       "icon": "BarChart3",
       "path": "agents/campaign-analyst.md",
-      "contentHash": "a132337d329b787848dcfcdbbb5ea2ef071e45af83cdd89f5b2de70baac742f3",
+      "contentHash": "8b4df9303305fe24e47836a5b1f11477d236f877d692d033bd04e5f20adabde8",
       "changelog": [
         {
           "version": "1.0.0",
           "date": "2026-11-17",
-          "notes": "piteam original (zmigrowane z JSON na markdown)"
-        },
-        {
-          "version": "1.0.0",
-          "date": "2026-11-17",
-          "notes": "Initial import from the OpenBot marketplace catalog (user-ordered migration, 2026-11-17). See LICENSES.md."
+          "notes": "import z katalogu OpenBot (user-ordered migration); licencja PolyForm Noncommercial 1.0.0 — see LICENSES.md"
         }
       ]
     },
@@ -184,17 +174,12 @@
       "updated": "2026-11-17",
       "icon": "PenLine",
       "path": "agents/copy-editor.md",
-      "contentHash": "296372157dcd414015293b707c306e180e4c3f01dced380051798cc9ff18e7d6",
+      "contentHash": "e65bf6b26933dea74ace6dc356f956476920395d459e8832de700c9b7fb379c5",
       "changelog": [
         {
           "version": "1.0.0",
           "date": "2026-11-17",
-          "notes": "piteam original (zmigrowane z JSON na markdown)"
-        },
-        {
-          "version": "1.0.0",
-          "date": "2026-11-17",
-          "notes": "Initial import from the OpenBot marketplace catalog (user-ordered migration, 2026-11-17). See LICENSES.md."
+          "notes": "import z katalogu OpenBot (user-ordered migration); licencja PolyForm Noncommercial 1.0.0 — see LICENSES.md"
         }
       ]
     },
@@ -207,17 +192,12 @@
       "updated": "2026-11-17",
       "icon": "/icons/agents/code.svg",
       "path": "agents/debugging-partner.md",
-      "contentHash": "c0def6aca9f8b3b8c1ffac8201f180da2e27d8ab60a0bd1e0ddf768f2590e902",
+      "contentHash": "01735f3d180729d08bd09b44b70c2299e8412d5a0a7e61eaa249b6c7f8d2af80",
       "changelog": [
         {
           "version": "1.0.0",
           "date": "2026-11-17",
-          "notes": "piteam original (zmigrowane z JSON na markdown)"
-        },
-        {
-          "version": "1.0.0",
-          "date": "2026-11-17",
-          "notes": "Initial import from the OpenBot marketplace catalog (user-ordered migration, 2026-11-17). See LICENSES.md."
+          "notes": "import z katalogu OpenBot (user-ordered migration); licencja PolyForm Noncommercial 1.0.0 — see LICENSES.md"
         }
       ]
     },
@@ -440,17 +420,17 @@
       "updated": "2026-11-17",
       "icon": "Bot",
       "path": "agents/dr-eggbot.md",
-      "contentHash": "2d2b58a525cdb9626336e45845e6265a849707038fe57f89c1d7d75f56e7b811",
+      "contentHash": "231398464de5267c0ac5699022a2a0ae7ce2313379eb8c15f35421220bc9fcf7",
       "changelog": [
         {
           "version": "1.0.0",
-          "date": "2026-11-17",
-          "notes": "piteam original (zmigrowane z JSON na markdown)"
+          "date": "2026-12-10",
+          "notes": "fix: usunięto wiszącą referencję skills pstack (brak w skills/skills.json)"
         },
         {
           "version": "1.0.0",
           "date": "2026-11-17",
-          "notes": "Initial import from the OpenBot marketplace catalog (user-ordered migration, 2026-11-17). See LICENSES.md."
+          "notes": "import z katalogu OpenBot (user-ordered migration); licencja PolyForm Noncommercial 1.0.0 — see LICENSES.md"
         }
       ]
     },
@@ -2730,17 +2710,12 @@
       "updated": "2026-11-17",
       "icon": "Home",
       "path": "agents/home-care-log.md",
-      "contentHash": "a16be60957970b46bc659ed1b9e5201c6287ebb7dd158105451a5df16dd3c6cd",
+      "contentHash": "8bc3f626be92f890652c781f11fffbd6757e963a70815a5aaef623e4b643c81c",
       "changelog": [
         {
           "version": "1.0.0",
           "date": "2026-11-17",
-          "notes": "piteam original (zmigrowane z JSON na markdown)"
-        },
-        {
-          "version": "1.0.0",
-          "date": "2026-11-17",
-          "notes": "Initial import from the OpenBot marketplace catalog (user-ordered migration, 2026-11-17). See LICENSES.md."
+          "notes": "import z katalogu OpenBot (user-ordered migration); licencja PolyForm Noncommercial 1.0.0 — see LICENSES.md"
         }
       ]
     },
@@ -2753,17 +2728,12 @@
       "updated": "2026-11-17",
       "icon": "Rocket",
       "path": "agents/launch-coordinator.md",
-      "contentHash": "107712d34bcd2aff90bfef627ec88de6265fb7f77610658d706455dba91ff52c",
+      "contentHash": "d1f8f2eb938de7007b846bb491dcd8b6025871c39543fa3e9ca291354bd39b51",
       "changelog": [
         {
           "version": "1.0.0",
           "date": "2026-11-17",
-          "notes": "piteam original (zmigrowane z JSON na markdown)"
-        },
-        {
-          "version": "1.0.0",
-          "date": "2026-11-17",
-          "notes": "Initial import from the OpenBot marketplace catalog (user-ordered migration, 2026-11-17). See LICENSES.md."
+          "notes": "import z katalogu OpenBot (user-ordered migration); licencja PolyForm Noncommercial 1.0.0 — see LICENSES.md"
         }
       ]
     },
@@ -3700,17 +3670,12 @@
       "updated": "2026-11-17",
       "icon": "GitPullRequest",
       "path": "agents/pr-shepherd.md",
-      "contentHash": "0f67abdc69940e516a9ba340228de4bcd7bb711b85d93d21edccb64e210e7260",
+      "contentHash": "f251d8fad4d03764c1467e09af50006a5642bec5e65cf4fa957a996918d61bef",
       "changelog": [
         {
           "version": "1.0.0",
           "date": "2026-11-17",
-          "notes": "piteam original (zmigrowane z JSON na markdown)"
-        },
-        {
-          "version": "1.0.0",
-          "date": "2026-11-17",
-          "notes": "Initial import from the OpenBot marketplace catalog (user-ordered migration, 2026-11-17). See LICENSES.md."
+          "notes": "import z katalogu OpenBot (user-ordered migration); licencja PolyForm Noncommercial 1.0.0 — see LICENSES.md"
         }
       ]
     },
@@ -3996,17 +3961,12 @@
       "updated": "2026-11-17",
       "icon": "Inbox",
       "path": "agents/request-triage-desk.md",
-      "contentHash": "d343c3c21038056506e6fdeda1512e7f869f0490f5595c06bb673e5854dcce81",
+      "contentHash": "0b4cc514100510c3106173113d58d3286adfad4696309f3f17f665f3df1174a5",
       "changelog": [
         {
           "version": "1.0.0",
           "date": "2026-11-17",
-          "notes": "piteam original (zmigrowane z JSON na markdown)"
-        },
-        {
-          "version": "1.0.0",
-          "date": "2026-11-17",
-          "notes": "Initial import from the OpenBot marketplace catalog (user-ordered migration, 2026-11-17). See LICENSES.md."
+          "notes": "import z katalogu OpenBot (user-ordered migration); licencja PolyForm Noncommercial 1.0.0 — see LICENSES.md"
         }
       ]
     },
@@ -4481,17 +4441,12 @@
       "updated": "2026-11-17",
       "icon": "Hammer",
       "path": "agents/skill-smith.md",
-      "contentHash": "fbf0129c83dc3c01754a9f7da84a6a0f061809fe4b77087b320513166095decb",
+      "contentHash": "06854d4614dac0446a3271b6842952b110dd2997cd6f02a68dcfdb57c3c61907",
       "changelog": [
         {
           "version": "1.0.0",
           "date": "2026-11-17",
-          "notes": "piteam original (zmigrowane z JSON na markdown)"
-        },
-        {
-          "version": "1.0.0",
-          "date": "2026-11-17",
-          "notes": "Initial import from the OpenBot marketplace catalog (user-ordered migration, 2026-11-17). See LICENSES.md."
+          "notes": "import z katalogu OpenBot (user-ordered migration); licencja PolyForm Noncommercial 1.0.0 — see LICENSES.md"
         }
       ]
     },
@@ -5869,17 +5824,12 @@
       "updated": "2026-11-17",
       "icon": "Calculator",
       "path": "agents/spend-auditor.md",
-      "contentHash": "8b1d83ebf7c3f5f282e2729fd92946a2c4e73ba8d51cb44361dd1fa1f67856c0",
+      "contentHash": "510c578bf612b9f4588ba8ac77a0368d8f755778526287068d329fb31741aa3b",
       "changelog": [
         {
           "version": "1.0.0",
           "date": "2026-11-17",
-          "notes": "piteam original (zmigrowane z JSON na markdown)"
-        },
-        {
-          "version": "1.0.0",
-          "date": "2026-11-17",
-          "notes": "Initial import from the OpenBot marketplace catalog (user-ordered migration, 2026-11-17). See LICENSES.md."
+          "notes": "import z katalogu OpenBot (user-ordered migration); licencja PolyForm Noncommercial 1.0.0 — see LICENSES.md"
         }
       ]
     },

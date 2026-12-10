@@ -7,10 +7,11 @@
 (pole `source` w frontmatterze każdego pliku wskazuje dokładną ścieżkę źródłową:
 `agency-agents@dca2ec4 <dywizja>/<plik>.md`).
 
-Pozostałe **11** definicji to treści własne PiTeam (`source: piteam original`):
-`bill-tracker`, `campaign-analyst`, `copy-editor`, `debugging-partner`, `dr-eggbot`,
-`home-care-log`, `launch-coordinator`, `pr-shepherd`, `request-triage-desk`,
-`skill-smith`, `spend-auditor`.
+Pozostałe **11** definicji to zachowane agenty piteam, z konserwatywną etykietą pochodzenia
+OpenBot (`source: openbot-catalog`, `license: PolyForm-Noncommercial-1.0.0`; do potwierdzenia
+autorstwa — patrz [LICENSES.md](LICENSES.md) oraz README „License"): `bill-tracker`, `campaign-analyst`,
+`copy-editor`, `debugging-partner`, `dr-eggbot`, `home-care-log`, `launch-coordinator`, `pr-shepherd`,
+`request-triage-desk`, `skill-smith`, `spend-auditor`.
 
 Definicje z agency-agents są objęte następującą licencją (pełny tekst pliku
 `LICENSE` checkoutu `agency-agents` @ `dca2ec4`, przechowany 1:1):

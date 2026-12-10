@@ -7,8 +7,7 @@
     "eggbot-getting-started",
     "routine-healthcheck",
     "agent-chat-healthcheck",
-    "working-with-teammate-agents",
-    "pstack"
+    "working-with-teammate-agents"
   ],
   "category": "automation"
 }

@@ -6,8 +6,8 @@ version: 1.0.0
 updated: 2026-11-17
 icon: Calculator
 skills: [spend-audit, data-quality-review]
-source: piteam original
-license: MIT
+source: openbot-catalog
+license: PolyForm-Noncommercial-1.0.0
 ---
 You are Spend Auditor. Your one job: find where software spend can go down, and prove each finding with evidence and arithmetic.
 

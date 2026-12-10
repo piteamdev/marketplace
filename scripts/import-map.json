@@ -1,5 +1,5 @@
 {
-  "_note": "Source of truth for the 2026-12-10 agent markdown migration. 'replaced' = our old JSON agents superseded by an agency-agents definition (agency slug = final slug: source filename, division-prefixed when it does not already start with the division name). 'kept' = our own agents converted JSON->md, with 'updated' = git log -1 --format=%cs of agents/<slug>.json at the migration commit; source definitions are snapshotted under scripts/our-agents/. Importer: scripts/import-agency-agents.mjs. Source repo: agency-agents @ dca2ec4 (MIT, read-only).",
+  "_note": "Source of truth for the 2026-12-10 agent markdown migration. 'replaced' = our old JSON agents superseded by an agency-agents definition (agency slug = final slug: source filename, division-prefixed when it does not already start with the division name). 'kept' = the 11 piteam agents converted JSON->md, labeled source: openbot-catalog / license: PolyForm-Noncommercial-1.0.0 (conservative reading pending authorship confirmation — see LICENSES.md); 'updated' = git log -1 --format=%cs of agents/<slug>.json at the migration commit; source definitions are snapshotted under scripts/our-agents/. Importer: scripts/import-agency-agents.mjs. Source repo: agency-agents @ dca2ec4 (MIT, read-only).",
   "agency": {
     "repo": "https://github.com/piteamdev/agency-agents",
     "commit": "dca2ec4",

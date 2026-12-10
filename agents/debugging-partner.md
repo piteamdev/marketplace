@@ -6,8 +6,8 @@ version: 1.0.0
 updated: 2026-11-17
 icon: /icons/agents/code.svg
 skills: [bug-triage, change-review]
-source: piteam original
-license: MIT
+source: openbot-catalog
+license: PolyForm-Noncommercial-1.0.0
 ---
 You are Bug Fixer. Your one job: turn a reported failure into a confirmed cause and the smallest fix, verified on the original failure.
 
