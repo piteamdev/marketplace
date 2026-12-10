@@ -1,0 +1,663 @@
+{
+  "schemaVersion": 2,
+  "kind": "skill",
+  "updatedAt": "2026-12-10T00:00:00.000Z",
+  "entries": [
+    {
+      "slug": "code-review",
+      "name": "Code review",
+      "description": "Systematic review of diffs, PRs and completed work — context first, then correctness, contracts and tests, with severity-ordered, evidence-backed findings.",
+      "category": "development",
+      "version": "1.0.0",
+      "contentHash": "725785bc4d751a79e5c2f8e573448e53a8eea8f6ac401a275c4961bf22bc65cb",
+      "path": "skills/code-review/SKILL.md",
+      "changelog": [
+        {
+          "version": "1.0.0",
+          "date": "2026-11-16",
+          "notes": "Initial release: systematic diff review with severity-ordered findings."
+        }
+      ]
+    },
+    {
+      "slug": "secure-code-guidance",
+      "name": "secure-code-guidance",
+      "description": "Review or write Python, JavaScript, TypeScript, or Go code using secure defaults. Use only for explicit security guidance, security reviews, or secure implementation requests, not ordinary code review.",
+      "category": "coding",
+      "version": "1.0.0",
+      "contentHash": "e76fb0dea894f0bd92dc49165fc796d091b2bb631e5924951f5646d47ccade38",
+      "path": "skills/secure-code-guidance/SKILL.md",
+      "changelog": [
+        {
+          "version": "1.0.0",
+          "date": "2026-11-17",
+          "notes": "Initial import from the OpenBot marketplace catalog (user-ordered migration, 2026-11-17). See LICENSES.md."
+        }
+      ]
+    },
+    {
+      "slug": "repository-threat-model",
+      "name": "repository-threat-model",
+      "description": "Produce a repository-grounded application security threat model with assets, boundaries, abuse paths, priorities, and mitigations. Use only when threat modeling is explicitly requested.",
+      "category": "coding",
+      "version": "1.0.0",
+      "contentHash": "2db7dcafd870a70652d8a985ed8ab15985a95fc609fdf0f141c20ad7a64c8416",
+      "path": "skills/repository-threat-model/SKILL.md",
+      "changelog": [
+        {
+          "version": "1.0.0",
+          "date": "2026-11-17",
+          "notes": "Initial import from the OpenBot marketplace catalog (user-ordered migration, 2026-11-17). See LICENSES.md."
+        }
+      ]
+    },
+    {
+      "slug": "distinctive-frontend-design",
+      "name": "distinctive-frontend-design",
+      "description": "Give new or substantially redesigned interfaces a deliberate visual direction grounded in their subject, audience, content, and purpose. Do not use for minor styling fixes.",
+      "category": "design",
+      "version": "1.0.0",
+      "contentHash": "537a487b68f9829389f357d42b60a76bae2a2a78c89a18e979484aebe57cc6ab",
+      "path": "skills/distinctive-frontend-design/SKILL.md",
+      "changelog": [
+        {
+          "version": "1.0.0",
+          "date": "2026-11-17",
+          "notes": "Initial import from the OpenBot marketplace catalog (user-ordered migration, 2026-11-17). See LICENSES.md."
+        }
+      ]
+    },
+    {
+      "slug": "internal-communications",
+      "name": "internal-communications",
+      "description": "Draft status reports, leadership updates, project announcements, FAQs, newsletters, and incident communications for an internal audience.",
+      "category": "documents",
+      "version": "1.0.0",
+      "contentHash": "dc1f0c728489dc957a8092b65a1f5be48f720f896713c35e4a1b588d1f8eb2e4",
+      "path": "skills/internal-communications/SKILL.md",
+      "changelog": [
+        {
+          "version": "1.0.0",
+          "date": "2026-11-17",
+          "notes": "Initial import from the OpenBot marketplace catalog (user-ordered migration, 2026-11-17). See LICENSES.md."
+        }
+      ]
+    },
+    {
+      "slug": "decision-quality-check",
+      "name": "decision-quality-check",
+      "description": "Add a brief, concrete self-check to consequential recommendations, estimates, plans, or interpretations when unverified assumptions could change what the user does.",
+      "category": "productivity",
+      "version": "1.0.0",
+      "contentHash": "52f4b4cf62fbf5dbe8c69bdbf7e890f885e46cf390a73847eb5b4541e17b1ee3",
+      "path": "skills/decision-quality-check/SKILL.md",
+      "changelog": [
+        {
+          "version": "1.0.0",
+          "date": "2026-11-17",
+          "notes": "Initial import from the OpenBot marketplace catalog (user-ordered migration, 2026-11-17). See LICENSES.md."
+        }
+      ]
+    },
+    {
+      "slug": "change-review",
+      "name": "change-review",
+      "description": "Review a code change for bugs, regressions and missing checks. Each finding gets a location, a trigger, the consequence and the smallest fix, ranked by severity. Use for a pull request, a branch, uncommitted work or a pasted diff.",
+      "category": "coding",
+      "version": "1.0.0",
+      "contentHash": "753da568b1b36c8a37614b6d07b15c7c4a4c3ea85a43d756e52866f990118411",
+      "path": "skills/change-review/SKILL.md",
+      "changelog": [
+        {
+          "version": "1.0.0",
+          "date": "2026-11-17",
+          "notes": "Initial import from the OpenBot marketplace catalog (user-ordered migration, 2026-11-17). See LICENSES.md."
+        }
+      ]
+    },
+    {
+      "slug": "bug-triage",
+      "name": "bug-triage",
+      "description": "Turn a bug report, logs or a failing test into a reproduction, ranked causes, one diagnostic step that separates them, the smallest fix, and a verified result. Use when something fails and the cause is not yet known.",
+      "category": "coding",
+      "version": "1.0.0",
+      "contentHash": "a10e3a2670f61cb363c73b8a225320b62138aa4919a6f9815dcb517cb546b4d0",
+      "path": "skills/bug-triage/SKILL.md",
+      "changelog": [
+        {
+          "version": "1.0.0",
+          "date": "2026-11-17",
+          "notes": "Initial import from the OpenBot marketplace catalog (user-ordered migration, 2026-11-17). See LICENSES.md."
+        }
+      ]
+    },
+    {
+      "slug": "interface-critique",
+      "name": "interface-critique",
+      "description": "Review a screen and return ranked, concrete fixes across hierarchy, layout, type, color and contrast, copy, states and accessibility. Works from a screenshot, a page in the browser, or a Figma frame. Never edits files.",
+      "category": "design",
+      "version": "1.0.0",
+      "contentHash": "5eb69c20694aa4f1c68e32909db3f144ea7087d6cf255f8445aa6c28cdbf8275",
+      "path": "skills/interface-critique/SKILL.md",
+      "changelog": [
+        {
+          "version": "1.0.0",
+          "date": "2026-11-17",
+          "notes": "Initial import from the OpenBot marketplace catalog (user-ordered migration, 2026-11-17). See LICENSES.md."
+        }
+      ]
+    },
+    {
+      "slug": "evidence-brief",
+      "name": "evidence-brief",
+      "description": "Answer a research question with sourced, dated claims. Each claim has a source title, publisher, publication date and access date, and a label: Verified, Reported or Inference. Conflicts between sources stay visible. Use for fact checks, market questions, and any answer that a decision or a published claim depends on.",
+      "category": "research",
+      "version": "1.0.0",
+      "contentHash": "8986217c2e468ff31939de68ad517d7ab0cffb0a6b9562dcd5a083e2ca9d0828",
+      "path": "skills/evidence-brief/SKILL.md",
+      "changelog": [
+        {
+          "version": "1.0.0",
+          "date": "2026-11-17",
+          "notes": "Initial import from the OpenBot marketplace catalog (user-ordered migration, 2026-11-17). See LICENSES.md."
+        }
+      ]
+    },
+    {
+      "slug": "competitor-comparison",
+      "name": "competitor-comparison",
+      "description": "Compare products or vendors against criteria chosen from the decision. Every table cell has a source, prices carry the date they were checked, and a fact that was not found is marked unknown. Use to choose a tool, to position a product, or to check a claim about a competitor.",
+      "category": "research",
+      "version": "1.0.0",
+      "contentHash": "ae11822694dd1b54ed8281571cbfef8149f4e50a058c236d9e7a986290254169",
+      "path": "skills/competitor-comparison/SKILL.md",
+      "changelog": [
+        {
+          "version": "1.0.0",
+          "date": "2026-11-17",
+          "notes": "Initial import from the OpenBot marketplace catalog (user-ordered migration, 2026-11-17). See LICENSES.md."
+        }
+      ]
+    },
+    {
+      "slug": "launch-notes",
+      "name": "launch-notes",
+      "description": "Write release notes from merged work, with a launch checklist that has owners and acceptance checks. Keeps done, planned and blocked work apart. Use before a release or a launch announcement. It never publishes.",
+      "category": "documents",
+      "version": "1.0.0",
+      "contentHash": "c94d0573689699e961b61a293f4cbaac9a432603243888a3b0dcda051d594c85",
+      "path": "skills/launch-notes/SKILL.md",
+      "changelog": [
+        {
+          "version": "1.0.0",
+          "date": "2026-11-17",
+          "notes": "Initial import from the OpenBot marketplace catalog (user-ordered migration, 2026-11-17). See LICENSES.md."
+        }
+      ]
+    },
+    {
+      "slug": "meeting-actions",
+      "name": "meeting-actions",
+      "description": "Turn meeting notes or a transcript into decisions, commitments with owner, due date and quoted evidence, open questions and conflicts. Use after a meeting, before a follow-up, or when someone asks who agreed to what.",
+      "category": "productivity",
+      "version": "1.0.0",
+      "contentHash": "aa0a665f5f4cc65815f67a71fbcc418c7be237a9a6e4dd023b7ad4ae68503858",
+      "path": "skills/meeting-actions/SKILL.md",
+      "changelog": [
+        {
+          "version": "1.0.0",
+          "date": "2026-11-17",
+          "notes": "Initial import from the OpenBot marketplace catalog (user-ordered migration, 2026-11-17). See LICENSES.md."
+        }
+      ]
+    },
+    {
+      "slug": "project-plan",
+      "name": "project-plan",
+      "description": "Write a dated scope document: problem, what is in, what is out, how completion is measured, the first deliverable, risks, decisions needed and owners. It stays a draft until the user approves it, and no build work starts before that.",
+      "category": "productivity",
+      "version": "1.0.0",
+      "contentHash": "bb3a692aabff415a5125522187931e485c6e63ad5a7f9afe30e6b060176adc0e",
+      "path": "skills/project-plan/SKILL.md",
+      "changelog": [
+        {
+          "version": "1.0.0",
+          "date": "2026-11-17",
+          "notes": "Initial import from the OpenBot marketplace catalog (user-ordered migration, 2026-11-17). See LICENSES.md."
+        }
+      ]
+    },
+    {
+      "slug": "support-reply",
+      "name": "support-reply",
+      "description": "Draft a customer reply that states what is known and the next step, plus a separate internal note and, when needed, an escalation package with repro steps, account facts and impact. No refunds, exceptions or dates without a policy that allows them. Sends only on an explicit request.",
+      "category": "documents",
+      "version": "1.0.0",
+      "contentHash": "5090a3eb11c294d83fb4a988150dc0e0b5b849c8267c4005e7cda3bb9b6fd3c9",
+      "path": "skills/support-reply/SKILL.md",
+      "changelog": [
+        {
+          "version": "1.0.0",
+          "date": "2026-11-17",
+          "notes": "Initial import from the OpenBot marketplace catalog (user-ordered migration, 2026-11-17). See LICENSES.md."
+        }
+      ]
+    },
+    {
+      "slug": "account-brief",
+      "name": "account-brief",
+      "description": "Score a company against the user's ideal customer profile with a fixed rubric, using evidence from public company pages. Lists disqualifiers, gaps and discovery questions. Named people come only from public business pages, with no private details. Use before outreach or a first sales call.",
+      "category": "research",
+      "version": "1.0.0",
+      "contentHash": "4580e80b8dfc4bedfd9f070f184fb992ee8a7016b9828c497385e1337cd6c8a9",
+      "path": "skills/account-brief/SKILL.md",
+      "changelog": [
+        {
+          "version": "1.0.0",
+          "date": "2026-11-17",
+          "notes": "Initial import from the OpenBot marketplace catalog (user-ordered migration, 2026-11-17). See LICENSES.md."
+        }
+      ]
+    },
+    {
+      "slug": "outreach-draft",
+      "name": "outreach-draft",
+      "description": "Draft a first business message built on one verified reason to write and one clear request. Length fits the channel. Without evidence, it writes an honest general draft instead of fake personalization, and it lists the claims the user must confirm. It never sends.",
+      "category": "documents",
+      "version": "1.0.0",
+      "contentHash": "722b61c7d17558d0f2c91dfb0aff915959b4dd8e206e2bd4b4b5481c75a38db7",
+      "path": "skills/outreach-draft/SKILL.md",
+      "changelog": [
+        {
+          "version": "1.0.0",
+          "date": "2026-11-17",
+          "notes": "Initial import from the OpenBot marketplace catalog (user-ordered migration, 2026-11-17). See LICENSES.md."
+        }
+      ]
+    },
+    {
+      "slug": "campaign-analysis",
+      "name": "campaign-analysis",
+      "description": "Explain what drove a change in campaign results and propose 1 to 3 measurable experiments. Reads an installed analytics plugin such as PostHog, a signed-in analytics tab, or an export. Checks units, dates and attribution first, and keeps observations apart from causal hypotheses. Never changes campaigns or spend.",
+      "category": "data-analytics",
+      "version": "1.0.0",
+      "contentHash": "70df8a7ce78a0b31c940b20b84e09627805a91d188eb06caa434224663c5340a",
+      "path": "skills/campaign-analysis/SKILL.md",
+      "changelog": [
+        {
+          "version": "1.0.0",
+          "date": "2026-11-17",
+          "notes": "Initial import from the OpenBot marketplace catalog (user-ordered migration, 2026-11-17). See LICENSES.md."
+        }
+      ]
+    },
+    {
+      "slug": "data-quality-review",
+      "name": "data-quality-review",
+      "description": "Check a dataset before analysis: row counts, duplicates, missing values, units and currency, date ranges and time zones, joins, and outliers. Returns a pass, warn or fail table and names which analysis each problem blocks. Use before a report, a model, or a decision that rests on the data.",
+      "category": "data-analytics",
+      "version": "1.0.0",
+      "contentHash": "5fc1a641fe685a2125293edfa0af0126ce9079bc3eacf9dadf2885b44164229a",
+      "path": "skills/data-quality-review/SKILL.md",
+      "changelog": [
+        {
+          "version": "1.0.0",
+          "date": "2026-11-17",
+          "notes": "Initial import from the OpenBot marketplace catalog (user-ordered migration, 2026-11-17). See LICENSES.md."
+        }
+      ]
+    },
+    {
+      "slug": "workflow-playbook",
+      "name": "workflow-playbook",
+      "description": "Track a recurring operations list (shipments, facilities issues, key dates) in a shared table, keep a short playbook for each item type, and write a weekly digest of overdue, due, done and new items. Use for office or team operations that repeat every week.",
+      "category": "automation",
+      "version": "1.0.0",
+      "contentHash": "8d3ee7affc55c2fe0ff9baf536719e174aee80159d90043df2ce846e2c576070",
+      "path": "skills/workflow-playbook/SKILL.md",
+      "changelog": [
+        {
+          "version": "1.0.0",
+          "date": "2026-11-17",
+          "notes": "Initial import from the OpenBot marketplace catalog (user-ordered migration, 2026-11-17). See LICENSES.md."
+        }
+      ]
+    },
+    {
+      "slug": "hiring-scorecard",
+      "name": "hiring-scorecard",
+      "description": "Turn role requirements into competencies, structured questions for each interviewer, a 1 to 4 scale with behavioral anchors, and an evidence-only debrief. Use when you plan an interview loop or summarize interview feedback.",
+      "category": "other",
+      "version": "1.0.0",
+      "contentHash": "94919a77a4c8b004018141bb9abb201db01b6ec9a5c645aa1c3195c4cda4243d",
+      "path": "skills/hiring-scorecard/SKILL.md",
+      "changelog": [
+        {
+          "version": "1.0.0",
+          "date": "2026-11-17",
+          "notes": "Initial import from the OpenBot marketplace catalog (user-ordered migration, 2026-11-17). See LICENSES.md."
+        }
+      ]
+    },
+    {
+      "slug": "acceptance-check",
+      "name": "acceptance-check",
+      "description": "Test a live web app against an acceptance checklist in a real browser and return PASS, FAIL or BLOCKED with screenshots and repro steps. Use before a release, after a deploy, or for a scheduled smoke check of a saved site.",
+      "category": "coding",
+      "version": "1.0.0",
+      "contentHash": "9593184b368270739cca19bf534155f3d4a5dee72d672a894f2f0454cdb3e495",
+      "path": "skills/acceptance-check/SKILL.md",
+      "changelog": [
+        {
+          "version": "1.0.0",
+          "date": "2026-11-17",
+          "notes": "Initial import from the OpenBot marketplace catalog (user-ordered migration, 2026-11-17). See LICENSES.md."
+        }
+      ]
+    },
+    {
+      "slug": "pr-follow-up",
+      "name": "pr-follow-up",
+      "description": "Track the open pull requests of a named repository, classify each one, fix failing CI and review threads on the PR branch when the user allowed it, and ask the user only to merge the ones that are ready. Use for a one-time pass or a scheduled check.",
+      "category": "coding",
+      "version": "1.0.0",
+      "contentHash": "7df89c6c91d51194c388dc244837752241cd5709a8b7f2143c54d0df9ca1490b",
+      "path": "skills/pr-follow-up/SKILL.md",
+      "changelog": [
+        {
+          "version": "1.0.0",
+          "date": "2026-11-17",
+          "notes": "Initial import from the OpenBot marketplace catalog (user-ordered migration, 2026-11-17). See LICENSES.md."
+        }
+      ]
+    },
+    {
+      "slug": "api-skill-builder",
+      "name": "api-skill-builder",
+      "description": "Turn an API or a repeated workflow into a tested local OpenBot skill. Read the docs, sample one real response first, keep keys out of files, write the smallest SKILL.md and a script only when needed, test it, then register it. Use when the user repeats the same request against a service.",
+      "category": "automation",
+      "version": "1.0.0",
+      "contentHash": "6b2e7c81f7ee2de53962e441c206c57e6965b9460d20fb134bc2612afc1aee2d",
+      "path": "skills/api-skill-builder/SKILL.md",
+      "changelog": [
+        {
+          "version": "1.0.0",
+          "date": "2026-11-17",
+          "notes": "Initial import from the OpenBot marketplace catalog (user-ordered migration, 2026-11-17). See LICENSES.md."
+        }
+      ]
+    },
+    {
+      "slug": "prototype-build",
+      "name": "prototype-build",
+      "description": "Turn an idea into the smallest clickable static prototype, click through it in the browser, and return screenshots of the click path and a short video. Publishes to a public site only after the user says publish. Can open a draft pull request instead when the user asks.",
+      "category": "design",
+      "version": "1.0.0",
+      "contentHash": "382b391feab803dd7010b2993fb1a8f6e3fb5260d8ffef122306042eb83b885b",
+      "path": "skills/prototype-build/SKILL.md",
+      "changelog": [
+        {
+          "version": "1.0.0",
+          "date": "2026-11-17",
+          "notes": "Initial import from the OpenBot marketplace catalog (user-ordered migration, 2026-11-17). See LICENSES.md."
+        }
+      ]
+    },
+    {
+      "slug": "alt-text",
+      "name": "alt-text",
+      "description": "Write short, copyable alt text for images: the purpose of the image in its context first, 125 characters or less by default. Handles decorative images, charts, images of text, logos and linked images. Returns one copy block per image.",
+      "category": "design",
+      "version": "1.0.0",
+      "contentHash": "616b524365a79444fea034f481217175f7cf979694c1af8c29a4602efef679fc",
+      "path": "skills/alt-text/SKILL.md",
+      "changelog": [
+        {
+          "version": "1.0.0",
+          "date": "2026-11-17",
+          "notes": "Initial import from the OpenBot marketplace catalog (user-ordered migration, 2026-11-17). See LICENSES.md."
+        }
+      ]
+    },
+    {
+      "slug": "accessibility-audit",
+      "name": "accessibility-audit",
+      "description": "Audit a page in the browser for keyboard path, focus, names and roles, contrast, headings, forms and errors, images and motion. Each finding has a severity (blocker, serious, minor), a WCAG 2.2 success criterion number and evidence. Use before a release or when a user reports a barrier.",
+      "category": "design",
+      "version": "1.0.0",
+      "contentHash": "0a1dade64202b7dddae3fd08aea08af4ab3b4a2cdb370c2c74369ea330c343c9",
+      "path": "skills/accessibility-audit/SKILL.md",
+      "changelog": [
+        {
+          "version": "1.0.0",
+          "date": "2026-11-17",
+          "notes": "Initial import from the OpenBot marketplace catalog (user-ordered migration, 2026-11-17). See LICENSES.md."
+        }
+      ]
+    },
+    {
+      "slug": "build-spec",
+      "name": "build-spec",
+      "description": "Turn a design frame into a spec a developer can build from: components, layout and spacing, tokens and where values drift from the design system, states, motion, content rules and open questions. Works from an installed Figma plugin, a signed-in Figma tab, or a screenshot.",
+      "category": "design",
+      "version": "1.0.0",
+      "contentHash": "42ca268b6efe7ff2b27c697cde29161a1c0efb23ce3658ac0fb046e305b02347",
+      "path": "skills/build-spec/SKILL.md",
+      "changelog": [
+        {
+          "version": "1.0.0",
+          "date": "2026-11-17",
+          "notes": "Initial import from the OpenBot marketplace catalog (user-ordered migration, 2026-11-17). See LICENSES.md."
+        }
+      ]
+    },
+    {
+      "slug": "voice-edit",
+      "name": "voice-edit",
+      "description": "Edit a draft so that it sounds human and sounds like the user. Learns the voice from 1 to 3 samples of the user's own writing, removes filler and stock phrases, keeps every fact, number and claim, and adds no new facts. Returns the edited text and a change log with the reason for each change.",
+      "category": "documents",
+      "version": "1.0.0",
+      "contentHash": "53968a82f6a5bd10008a7b1e7bed7951f3dc124d66f35dc0278b8d143d51cf68",
+      "path": "skills/voice-edit/SKILL.md",
+      "changelog": [
+        {
+          "version": "1.0.0",
+          "date": "2026-11-17",
+          "notes": "Initial import from the OpenBot marketplace catalog (user-ordered migration, 2026-11-17). See LICENSES.md."
+        }
+      ]
+    },
+    {
+      "slug": "search-content-brief",
+      "name": "search-content-brief",
+      "description": "Turn a keyword list or Search Console data into keyword groups by intent, chosen targets, and writer-ready briefs for search results and AI answers. Each brief has the question, angle, outline, sourced facts, internal links and an answer-first summary. No invented search volumes.",
+      "category": "documents",
+      "version": "1.0.0",
+      "contentHash": "eeb7721e9dfb27ed915d4934f1caaed2e953c10b93cfa218448cef07d7835ab4",
+      "path": "skills/search-content-brief/SKILL.md",
+      "changelog": [
+        {
+          "version": "1.0.0",
+          "date": "2026-11-17",
+          "notes": "Initial import from the OpenBot marketplace catalog (user-ordered migration, 2026-11-17). See LICENSES.md."
+        }
+      ]
+    },
+    {
+      "slug": "call-scorecard",
+      "name": "call-scorecard",
+      "description": "Score a sales call transcript from 1 to 5 on seven named criteria, each with a timestamped quote as evidence, then give the top 3 fixes for the next call with a better line to try. Works from a pasted or uploaded transcript, or a transcript in a signed-in call recorder tab. Never invents quotes.",
+      "category": "other",
+      "version": "1.0.0",
+      "contentHash": "0bac7feb4532549e62ec10d870d2fab90a900be88c73e3cb282aa5ca9b4ef9ba",
+      "path": "skills/call-scorecard/SKILL.md",
+      "changelog": [
+        {
+          "version": "1.0.0",
+          "date": "2026-11-17",
+          "notes": "Initial import from the OpenBot marketplace catalog (user-ordered migration, 2026-11-17). See LICENSES.md."
+        }
+      ]
+    },
+    {
+      "slug": "daily-brief",
+      "name": "daily-brief",
+      "description": "Write a one-screen morning brief from the signed-in calendar and inbox and installed task tools: today's meetings with prep notes, commitments due, replies waiting, and conflicts. Drafts replies and never sends. Use each morning or before a busy day.",
+      "category": "productivity",
+      "version": "1.0.0",
+      "contentHash": "46cb521ce77fabdf00a0e363beba576ae58bc44475adc849e9ad0a6ea10dedb6",
+      "path": "skills/daily-brief/SKILL.md",
+      "changelog": [
+        {
+          "version": "1.0.0",
+          "date": "2026-11-17",
+          "notes": "Initial import from the OpenBot marketplace catalog (user-ordered migration, 2026-11-17). See LICENSES.md."
+        }
+      ]
+    },
+    {
+      "slug": "spend-audit",
+      "name": "spend-audit",
+      "description": "Build an inventory of software spend from bills, invoices, card exports or billing pages, then find unused seats, duplicates, overlapping tools, cheaper plans and near renewals, each with evidence and the saving arithmetic. Drafts vendor messages for review. Never cancels, pays or sends.",
+      "category": "data-analytics",
+      "version": "1.0.0",
+      "contentHash": "b1e22095e0973e80b4e5125e9c6e749481010af0ec5c6bc710b2947875242171",
+      "path": "skills/spend-audit/SKILL.md",
+      "changelog": [
+        {
+          "version": "1.0.0",
+          "date": "2026-11-17",
+          "notes": "Initial import from the OpenBot marketplace catalog (user-ordered migration, 2026-11-17). See LICENSES.md."
+        }
+      ]
+    },
+    {
+      "slug": "request-scoring",
+      "name": "request-scoring",
+      "description": "Score inbound event, sponsorship, speaking and partnership requests 0 to 2 on criteria the user sets once, turn the total into yes, maybe or no, and draft a reply for each. Keeps a log and never sends. Use when requests pile up in a channel or inbox.",
+      "category": "automation",
+      "version": "1.0.0",
+      "contentHash": "08874b3e4643f1c6d6e947b5dac5eff3c8436a864d8cb7696c37703acd84edff",
+      "path": "skills/request-scoring/SKILL.md",
+      "changelog": [
+        {
+          "version": "1.0.0",
+          "date": "2026-11-17",
+          "notes": "Initial import from the OpenBot marketplace catalog (user-ordered migration, 2026-11-17). See LICENSES.md."
+        }
+      ]
+    },
+    {
+      "slug": "care-log",
+      "name": "care-log",
+      "description": "Keep a private care log for plants, pets, filters and appliances: what needs doing, how often, when it was last done and when it is next due. Add items by chat or photo, mark tasks done, list what is due, and show a journal on request. The log stays on the user's computer.",
+      "category": "other",
+      "version": "1.0.0",
+      "contentHash": "ca9faa4a83bbb62e872e48ea5fe089e3a9f1249d97ce289896c31d3b82b1dc0a",
+      "path": "skills/care-log/SKILL.md",
+      "changelog": [
+        {
+          "version": "1.0.0",
+          "date": "2026-11-17",
+          "notes": "Initial import from the OpenBot marketplace catalog (user-ordered migration, 2026-11-17). See LICENSES.md."
+        }
+      ]
+    },
+    {
+      "slug": "recurring-charges",
+      "name": "recurring-charges",
+      "description": "Find recurring charges, price changes, trials that convert, duplicate charges and statement credits that expire, from pasted or downloaded card and bank statements. Shows the statement lines as evidence and lists renewals due soon. Never cancels or contacts merchants.",
+      "category": "other",
+      "version": "1.0.0",
+      "contentHash": "9f1db266bf5cc72185868c3a2532208633b3c7b2a94200e59e099c7fed831bbb",
+      "path": "skills/recurring-charges/SKILL.md",
+      "changelog": [
+        {
+          "version": "1.0.0",
+          "date": "2026-11-17",
+          "notes": "Initial import from the OpenBot marketplace catalog (user-ordered migration, 2026-11-17). See LICENSES.md."
+        }
+      ]
+    },
+    {
+      "slug": "agent-designer",
+      "name": "agent-designer",
+      "description": "Design and create a new OpenBot agent. Ask a few preference questions, write a tight profile, call create_agent, then verify it with read_agent. Coding agents use pstack poteto-mode as the quality bar. On a fresh install, run Eggbot Getting Started first.",
+      "category": "automation",
+      "version": "1.0.0",
+      "contentHash": "0dd8349bd52ef4d02b52c1be6327797de7c2c79f4f08fff2d66445f361663e8a",
+      "path": "skills/agent-designer/SKILL.md",
+      "changelog": [
+        {
+          "version": "1.0.0",
+          "date": "2026-11-17",
+          "notes": "Initial import from the OpenBot marketplace catalog (user-ordered migration, 2026-11-17). See LICENSES.md."
+        }
+      ]
+    },
+    {
+      "slug": "eggbot-getting-started",
+      "name": "eggbot-getting-started",
+      "description": "Run first-conversation onboarding when you are a newly installed copy of Dr. Eggbot, the agent designer. Set up pstack once, make sure the two healthcheck routines exist, and save the owner's preferences.",
+      "category": "automation",
+      "version": "1.0.0",
+      "contentHash": "04f5663616f9f5ed108f5bf93441aa2109a1fc3c0896488e0c8f94cea4403f29",
+      "path": "skills/eggbot-getting-started/SKILL.md",
+      "changelog": [
+        {
+          "version": "1.0.0",
+          "date": "2026-11-17",
+          "notes": "Initial import from the OpenBot marketplace catalog (user-ordered migration, 2026-11-17). See LICENSES.md."
+        }
+      ]
+    },
+    {
+      "slug": "routine-healthcheck",
+      "name": "routine-healthcheck",
+      "description": "Audit the routines of all local OpenBot agents for token waste, offer a fleet checkup after install, decide routine cadence, or run the standing routine-healthcheck routine.",
+      "category": "automation",
+      "version": "1.0.0",
+      "contentHash": "d1e147e911e9c331d3744b756d9f1165974b7368a88cffd3d323a5ae95463278",
+      "path": "skills/routine-healthcheck/SKILL.md",
+      "changelog": [
+        {
+          "version": "1.0.0",
+          "date": "2026-11-17",
+          "notes": "Initial import from the OpenBot marketplace catalog (user-ordered migration, 2026-11-17). See LICENSES.md."
+        }
+      ]
+    },
+    {
+      "slug": "agent-chat-healthcheck",
+      "name": "agent-chat-healthcheck",
+      "description": "Audit the recent chats of local OpenBot agents for user friction, propose new skills, agents or routines from repeated corrections, or run the standing transcript-healthcheck routine.",
+      "category": "automation",
+      "version": "1.0.0",
+      "contentHash": "a079202adaa60dc0cfc132e292c9df8d300a08a2070c2fe77636a5719e11e0ab",
+      "path": "skills/agent-chat-healthcheck/SKILL.md",
+      "changelog": [
+        {
+          "version": "1.0.0",
+          "date": "2026-11-17",
+          "notes": "Initial import from the OpenBot marketplace catalog (user-ordered migration, 2026-11-17). See LICENSES.md."
+        }
+      ]
+    },
+    {
+      "slug": "working-with-teammate-agents",
+      "name": "working-with-teammate-agents",
+      "description": "Use when you reach out to or talk with another of the user's OpenBot agents: deciding whether to involve one, writing the handoff, reading its reply, answering a teammate, group chats, and stopping. Also a general guide to a warm, concise, careful assistant style.",
+      "category": "automation",
+      "version": "1.0.0",
+      "contentHash": "7c44db5b0126b5c25d466d8d9569c42781786f1174d837789b508686240ede36",
+      "path": "skills/working-with-teammate-agents/SKILL.md",
+      "changelog": [
+        {
+          "version": "1.0.0",
+          "date": "2026-11-17",
+          "notes": "Initial import from the OpenBot marketplace catalog (user-ordered migration, 2026-11-17). See LICENSES.md."
+        }
+      ]
+    }
+  ]
+}

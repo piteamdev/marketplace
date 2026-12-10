@@ -1,0 +1,54 @@
+{
+  "_note": "Source of truth for the 2026-12-10 agent markdown migration. 'replaced' = our old JSON agents superseded by an agency-agents definition (agency slug = final slug: source filename, division-prefixed when it does not already start with the division name). 'kept' = the 11 piteam agents converted JSON->md, labeled source: openbot-catalog / license: PolyForm-Noncommercial-1.0.0 (conservative reading pending authorship confirmation — see LICENSES.md); 'updated' = git log -1 --format=%cs of agents/<slug>.json at the migration commit; source definitions are snapshotted under scripts/our-agents/. Importer: scripts/import-agency-agents.mjs. Source repo: agency-agents @ dca2ec4 (MIT, read-only).",
+  "agency": {
+    "repo": "https://github.com/piteamdev/agency-agents",
+    "commit": "dca2ec4",
+    "sourceDefault": "/home/artur/projects/piteam/tmp/agency-agents",
+    "envVar": "AGENCY_SRC"
+  },
+  "replaced": {
+    "code-reviewer": "engineering-code-reviewer",
+    "code-review-partner": "engineering-code-reviewer",
+    "application-security-reviewer": "security-appsec-engineer",
+    "accessibility-desk": "testing-accessibility-auditor",
+    "qa-tester": "testing-evidence-collector",
+    "design-critic": "design-ui-finish-gate-reviewer",
+    "handoff-spec-writer": "design-ux-architect",
+    "prototype-builder": "engineering-rapid-prototyper",
+    "project-partner": "project-management-project-manager-senior",
+    "ops-digest": "project-management-studio-operations",
+    "chief-of-staff": "specialized-chief-of-staff",
+    "hiring-partner": "specialized-recruitment-specialist",
+    "prospect-researcher": "sales-outbound-strategist",
+    "call-coach": "sales-coach",
+    "research-analyst": "research-synthesist",
+    "customer-support-partner": "support-support-responder",
+    "search-content-planner": "marketing-seo-specialist"
+  },
+  "kept": {
+    "debugging-partner": { "updated": "2026-11-17" },
+    "pr-shepherd": { "updated": "2026-11-17" },
+    "skill-smith": { "updated": "2026-11-17" },
+    "launch-coordinator": { "updated": "2026-11-17" },
+    "copy-editor": { "updated": "2026-11-17" },
+    "spend-auditor": { "updated": "2026-11-17" },
+    "bill-tracker": { "updated": "2026-11-17" },
+    "campaign-analyst": { "updated": "2026-11-17" },
+    "request-triage-desk": { "updated": "2026-11-17" },
+    "home-care-log": { "updated": "2026-11-17" },
+    "dr-eggbot": { "updated": "2026-11-17" }
+  },
+  "toolAliasMap": {
+    "Read": "read",
+    "Bash": "bash",
+    "Edit": "edit",
+    "Write": "write",
+    "Grep": "grep",
+    "Glob": "find",
+    "LS": "ls"
+  },
+  "builtinTools": ["read", "bash", "edit", "write", "grep", "find", "ls"],
+  "customIcons": {
+    "debugging-partner": "/icons/agents/code.svg"
+  }
+}
